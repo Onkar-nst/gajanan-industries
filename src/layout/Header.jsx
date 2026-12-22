@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
-import { company, nav } from "../data/content";
+import { allPages, company } from "../data/content";
 import { useMenu } from "./SiteShell";
 import styles from "./Header.module.css";
 
@@ -57,9 +57,9 @@ export function Header() {
       </Link>
 
       <nav className={styles.links} aria-label="Main">
-        {nav.map((item) => (<NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ""}`}>
+        {allPages.map((item) => item.show ? (<NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ""}`}>
             {item.label}
-          </NavLink>))}
+          </NavLink>) : (<span key={item.to} className={`${styles.link} ${styles.off}`} aria-disabled="true">{item.label}</span>))}
       </nav>
 
       <div className={styles.actions}>

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
-import { company, nav } from "../data/content";
+import { allPages, company } from "../data/content";
 import { ease } from "../lib/motion";
 import { useMenu } from "./SiteShell";
 import styles from "./OffCanvasMenu.module.css";
@@ -28,7 +28,7 @@ export function OffCanvasMenu() {
 
       <nav className={styles.nav}>
         <ul>
-          {nav.map((item, i) => {
+          {allPages.map((item, i) => {
             const current = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
             return (<li key={item.to} className={styles.item}>
                 <motion.span className={styles.itemInner} initial={false} animate={open ? { x: 0, opacity: 1 } : { x: 60, opacity: 0 }} transition={{
@@ -36,9 +36,9 @@ export function OffCanvasMenu() {
                     ease: ease.outQuart,
                     delay: open ? 0.25 + i * 0.07 : 0,
                 }}>
-                  <Link ref={i === 0 ? firstLink : undefined} to={item.to} className={`${styles.link} ${current ? styles.current : ""}`} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)}>
+                  {item.show ? (<Link ref={i === 0 ? firstLink : undefined} to={item.to} className={`${styles.link} ${current ? styles.current : ""}`} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)}>
                     {item.label}
-                  </Link>
+                  </Link>) : (<span className={`${styles.link} ${styles.off}`} aria-disabled="true">{item.label}</span>)}
                 </motion.span>
               </li>);
         })}

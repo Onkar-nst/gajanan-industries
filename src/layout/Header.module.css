@@ -210,3 +210,11 @@
 .header {
   white-space: nowrap;
 }
+
+/* Pages that are switched off: shown in the menu, not clickable. */
+.off {
+  cursor: default;
+}
+.off::after {
+  display: none;
+}

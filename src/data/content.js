@@ -22,8 +22,8 @@ export const company = {
   social: { facebook: '#', linkedin: '#', twitter: '#', instagram: '#' },
 }
 
-// Set show: true to bring a page back. Hidden pages are left out of the menus
-// and their URLs redirect to the home page.
+// Set show: true to bring a page back. Pages with show: false stay in the menus as
+// plain labels that cannot be clicked, and their URLs redirect to the home page.
 export const allPages = [
   { to: '/', label: 'Home', show: true },
   { to: '/about', label: 'About Us', show: false },
