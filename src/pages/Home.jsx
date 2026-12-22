@@ -1,8 +1,8 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useScroll, useTransform, useInView, useSpring } from 'motion/react'
+import { AnimatePresence, motion, useScroll, useTransform, useInView, useMotionValue, useSpring } from 'motion/react'
 import {
-  ArrowUpRight, ArrowRight, Phone, ShieldCheck, Cog, Boxes, MapPin, Navigation, Move, Settings2,
+  ArrowUpRight, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Plus, Minus, Phone, ShieldCheck, Cog, Boxes, MapPin, Navigation, Move, Settings2,
 } from 'lucide-react'
 import {
   allPages, company, welcome, commitments, coreServices, homeTestimonials, clientLogos, productCategories, industries, faqs,
@@ -10,7 +10,7 @@ import {
 import { indiaMap } from '../data/indiaMap'
 import { Reveal, SplitText, Stagger, Item, Counter, Eyebrow, spotlight, ease } from '../components/Motion'
 import SectionHead from '../components/SectionHead'
-import ContactSection from '../components/ContactSection'
+// import ContactSection from '../components/ContactSection'
 import Icon from '../components/Icon'
 import Dial from '../components/Dial'
 import Testimonials from '../components/Testimonials'
@@ -104,56 +104,84 @@ function Ticker() {
 
 /* ----------------------------------------------------------------- about */
 
+const aboutOn = allPages.some((p) => p.to === '/about' && p.show)
+
 function About() {
-  const media = useRef(null)
-  const { scrollYProgress: open } = useScroll({ target: media, offset: ['start end', 'center 0.6'] })
-  const { scrollYProgress: pass } = useScroll({ target: media, offset: ['start end', 'end start'] })
-  const o = useSpring(open, { stiffness: 120, damping: 30, restDelta: 0.001 })
-  const clip = useTransform(o, [0, 1], ['inset(16% 24% 16% 24% round 400px)', 'inset(0% 0% 0% 0% round 28px)'])
-  const imgScale = useTransform(o, [0, 1], [1.45, 1.04])
-  const imgY = useTransform(pass, [0, 1], ['-5%', '5%'])
-  const chipY = useTransform(pass, [0, 1], [70, -50])
-  const ringRot = useTransform(pass, [0, 1], [-90, 90])
+  const ref = useRef(null)
+  const [more, setMore] = useState(false)
+  const { scrollYProgress: pass } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const bigScale = useTransform(pass, [0, 0.5, 1], [1.14, 1.02, 1])
+  const insetY = useTransform(pass, [0, 1], [90, -90])
 
   return (
-    <section className="section section--white about3">
-      <div className="container about3__grid">
-        <div className="about3__media" ref={media}>
-          <motion.div className="about3__ring" style={{ rotate: ringRot }}><Dial ticks={90} every={9} opacity={0.35} /></motion.div>
-          <motion.div className="about3__clip" style={{ clipPath: clip }}>
+    <section className="section section--white about4" ref={ref}>
+      <div className="container about4__grid">
+        <div className="about4__body">
+          <Eyebrow>About Gajanan</Eyebrow>
+          <SplitText className="h2" lines={['Welcome to Gajanan', ['Precision Industries', 'accent']]} />
+          <Reveal className="prose" delay={0.1}>
+            <p>{welcome[0]}</p>
+          </Reveal>
+          {/* With the About page live the button links to it; until then it opens the rest of the welcome text here. */}
+          {!aboutOn && (
+            <AnimatePresence initial={false}>
+              {more && (
+                <motion.div
+                  id="about-more"
+                  className="prose about4__more"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.6, ease }}
+                >
+                  {welcome.slice(1).map((p) => <p key={p.slice(0, 20)}>{p}</p>)}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
+          <Reveal delay={0.15} className="about4__cta">
+            {aboutOn ? (
+              <Link to="/about" className="btn btn--ghost">Read more <ArrowUpRight size={16} /></Link>
+            ) : (
+              <button type="button" className="btn btn--ghost" aria-expanded={more} aria-controls="about-more" onClick={() => setMore((m) => !m)}>
+                {more ? 'Read less' : 'Read more'} <ChevronDown size={16} style={{ transform: more ? 'rotate(180deg)' : 'none', transition: 'transform 0.4s' }} />
+              </button>
+            )}
+          </Reveal>
+          <Stagger className="about4__stats" gap={0.1}>
+            {[
+              [<Counter value={50000} suffix="+" />, 'Sq. Ft.', 'facility'],
+              [<Counter value={100} suffix="+" />, 'Machines', 'in house'],
+              [<Counter value={200} suffix="+" />, 'Skilled', 'workers'],
+              [<Counter display="24/7" />, 'Round the', 'clock'],
+            ].map(([num, a1, a2]) => (
+              <Item key={a1} className="about4__stat">
+                {num}
+                <span>{a1}<br />{a2}</span>
+              </Item>
+            ))}
+          </Stagger>
+        </div>
+
+        <div className="about4__media">
+          <div className="about4__big">
             <motion.img
               src="/assets/machines/machine-1.webp"
               alt="Pinnacle PK 650S vertical machining center at the Gajanan Precision plant"
               loading="lazy"
-              style={{ scale: imgScale, y: imgY }}
+              style={{ scale: bigScale }}
             />
+          </div>
+          <motion.div
+            className="about4__inset"
+            style={{ y: insetY }}
+            initial={{ opacity: 0, x: -40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 1.1, ease }}
+          >
+            <img src="/assets/products/engine-components/4.webp" alt="Precision machined engine component by Gajanan Precision" loading="lazy" />
           </motion.div>
-          <motion.div className="about3__chip" style={{ y: chipY }}>
-            <small>Established</small>
-            <strong>1998</strong>
-            <span>Vasai East, Maharashtra</span>
-          </motion.div>
-        </div>
-
-        <div className="about3__body">
-          <Eyebrow>About Gajanan</Eyebrow>
-          <SplitText className="h2" lines={['Welcome to', ['Gajanan Precision', 'accent'], 'Industries']} />
-          <Reveal className="prose" delay={0.1}>
-            <p>{welcome[0]}</p>
-          </Reveal>
-          <Stagger className="stats kpis" gap={0.1}>
-            {[
-              [<Counter value={50000} suffix="+" />, 'Sq. Ft. facility'],
-              [<Counter value={100} suffix="+" />, 'Machines'],
-              [<Counter value={200} suffix="+" />, 'Skilled workers'],
-              [<Counter display="24/7" />, 'Operations'],
-            ].map(([num, label]) => (
-              <Item key={label} className="kpi">
-                {num}
-                <span className="kpi__label">{label}</span>
-              </Item>
-            ))}
-          </Stagger>
         </div>
       </div>
     </section>
@@ -172,161 +200,171 @@ const productPicks = {
   'transmission-components': '1',
 }
 
-function useWide(q = '(min-width: 901px)') {
-  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+/** Carousel you drag sideways (or swipe); the page itself keeps scrolling normally. */
+function useDragScroll() {
+  const ref = useRef(null)
+  const moved = useRef(false)
   useEffect(() => {
-    const m = window.matchMedia(q)
-    const on = () => setWide(m.matches)
-    m.addEventListener('change', on)
-    return () => m.removeEventListener('change', on)
-  }, [q])
-  return wide
+    const el = ref.current
+    if (!el) return
+    let down = false; let startX = 0; let startLeft = 0; let lastX = 0; let lastT = 0; let v = 0
+    const onDown = (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return
+      down = true; moved.current = false
+      startX = lastX = e.clientX; startLeft = el.scrollLeft; lastT = performance.now(); v = 0
+      el.classList.add('is-drag')
+    }
+    const onMove = (e) => {
+      if (!down) return
+      const dx = e.clientX - startX
+      if (Math.abs(dx) > 5) moved.current = true
+      el.scrollLeft = startLeft - dx
+      const now = performance.now()
+      v = (e.clientX - lastX) / Math.max(1, now - lastT)
+      lastX = e.clientX; lastT = now
+    }
+    const onUp = () => {
+      if (!down) return
+      down = false
+      el.classList.remove('is-drag')
+      if (Math.abs(v) > 0.2) el.scrollBy({ left: -v * 320, behavior: 'smooth' })
+    }
+    const onClick = (e) => { if (moved.current) { e.preventDefault(); e.stopPropagation(); moved.current = false } }
+    el.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    el.addEventListener('click', onClick, true)
+    return () => {
+      el.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      el.removeEventListener('click', onClick, true)
+    }
+  }, [])
+  return ref
 }
 
 function Products() {
-  const wide = useWide()
-  const ref = useRef(null)
-  const track = useRef(null)
-  const [dist, setDist] = useState(0)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
-  const x = useTransform(scrollYProgress, [0, 1], [0, -dist])
-  const bar = useTransform(scrollYProgress, [0, 1], [0, 1])
-
-  useLayoutEffect(() => {
-    if (!wide) { setDist(0); return }
-    const measure = () => {
-      const t = track.current
-      if (!t) return
-      setDist(Math.max(0, t.scrollWidth - t.parentElement.clientWidth))
-    }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(track.current)
-    window.addEventListener('resize', measure)
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure) }
-  }, [wide])
-
-  const cards = (
-    <>
-      {productCategories.map((c) => (
-        <Link key={c.slug} to={productsOn ? `/products?category=${c.slug}` : '/contact'} className="rail__card" aria-label={productsOn ? `View ${c.name}` : `Enquire about ${c.name}`}>
-          <span className="rail__disc">
-            <img src={`/assets/products/${c.slug}/${productPicks[c.slug]}.webp`} alt={c.name} loading="lazy" draggable={false} />
-          </span>
-          <span className="rail__meta">
-            <span>
-              <strong>{c.name}</strong>
-              <small>{c.items.length} designs in production</small>
-            </span>
-            <span className="rail__go"><ArrowUpRight size={18} /></span>
-          </span>
-        </Link>
-      ))}
-      <Link to="/contact" className="rail__card rail__card--cta">
-        <Settings2 size={34} strokeWidth={1.4} />
-        <strong>Have a custom part?</strong>
-        <p>Share your drawing, material and quantity, and we will quote it.</p>
-        <span className="link-arrow">Send a drawing <ArrowRight size={15} /></span>
-      </Link>
-    </>
-  )
+  const scroller = useDragScroll()
+  const [hover, setHover] = useState(false)
+  const cx = useMotionValue(0)
+  const cy = useMotionValue(0)
+  const sx = useSpring(cx, { stiffness: 380, damping: 32 })
+  const sy = useSpring(cy, { stiffness: 380, damping: 32 })
+  const track = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    cx.set(e.clientX - r.left)
+    cy.set(e.clientY - r.top)
+  }
 
   return (
-    <section ref={ref} className="rail" style={wide ? { height: `calc(100vh + ${dist}px)` } : undefined}>
-      <div className="rail__sticky">
-        <div className="container rail__head">
+    <section className="section section--paper pcar">
+      <div className="container">
+        <div className="head-row">
           <SectionHead eyebrow="Our Products" title={['Components machined', ['to your drawing.', 'accent']]} />
-          {wide && (
-            <div className="rail__progress" aria-hidden="true"><motion.i style={{ scaleX: bar }} /></div>
-          )}
+          <Reveal delay={0.15}>
+            <Link to={productsOn ? '/products' : '/contact'} className="btn btn--ghost">
+              {productsOn ? 'View all products' : 'Request a quote'} <ArrowUpRight size={16} />
+            </Link>
+          </Reveal>
         </div>
-        <div className="rail__viewport">
-          <motion.div ref={track} className="rail__track" style={wide ? { x } : undefined}>
-            {cards}
-          </motion.div>
+      </div>
+
+      <div
+        className="pcar__wrap"
+        onPointerMove={track}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') { track(e); setHover(true) } }}
+        onPointerLeave={() => setHover(false)}
+      >
+        <div ref={scroller} className="pcar__scroller">
+          <Stagger className="pcar__track" gap={0.08}>
+            {productCategories.map((c) => (
+              <Item key={c.slug} className="pcar__item">
+                <Link to={productsOn ? `/products?category=${c.slug}` : '/contact'} className="pcar__card" draggable={false} aria-label={productsOn ? `View ${c.name}` : `Enquire about ${c.name}`}>
+                  <span className="pcar__img">
+                    <img src={`/assets/products/${c.slug}/${productPicks[c.slug]}.webp`} alt={c.name} loading="lazy" draggable={false} />
+                  </span>
+                  <h3>{c.name}</h3>
+                  <p>{c.items.length} designs in production</p>
+                </Link>
+              </Item>
+            ))}
+            <Item className="pcar__item">
+              <Link to="/contact" className="pcar__card" draggable={false}>
+                <span className="pcar__img pcar__img--cta">
+                  <Settings2 size={40} strokeWidth={1.4} />
+                  <strong>Have a custom part?</strong>
+                  <span className="link-arrow">Send a drawing <ArrowRight size={15} /></span>
+                </span>
+                <h3>Custom components</h3>
+                <p>Share your drawing, material and quantity, and we will quote it.</p>
+              </Link>
+            </Item>
+          </Stagger>
         </div>
+        <motion.span className={`pcar__cursor${hover ? ' is-on' : ''}`} style={{ x: sx, y: sy }} aria-hidden="true">
+          <ChevronLeft size={18} /><ChevronRight size={18} />
+        </motion.span>
       </div>
     </section>
   )
 }
 
-/* ------------------------------------- machines: pinned photo, scrolling story */
+/* ---------------------- machines: sticky heading left, machines scroll by on the right */
 
 const machineKinds = ['Vertical Machining Center', 'CNC Machining Center', 'Vertical Machining Center']
-const specIcons = ['Crosshair', 'Gauge', 'Layers']
 
-function MachineStep({ m, n, active, onActive }) {
+function MachineItem({ m, n }) {
   const ref = useRef(null)
-  const inView = useInView(ref, { margin: '-48% 0px -48% 0px' })
-  useEffect(() => { if (inView) onActive(n) }, [inView, n, onActive])
+  const inView = useInView(ref, { once: true, amount: 0.3 })
   return (
-    <article ref={ref} className={`mstory__step${active ? ' is-on' : ''}`}>
-      <img className="mstory__inline" src={m.img} alt={`${m.title} at the Gajanan Precision plant`} loading="lazy" />
-      <span className="mstory__kind"><Settings2 size={14} /> {machineKinds[n]}</span>
-      <h3>{m.title}</h3>
-      <ul className="mstory__specs">
-        {m.points.map((p, k) => (
-          <li key={p}><span><Icon name={specIcons[k % specIcons.length]} size={18} strokeWidth={1.8} /></span>{p}</li>
-        ))}
-      </ul>
-      <Link to="/contact" className="mstory__link">Enquire about this machine <ArrowUpRight size={15} /></Link>
+    <article ref={ref} className="mlist__item">
+      <motion.div
+        className="mlist__img"
+        initial={{ clipPath: 'inset(0 0 0 100%)' }}
+        animate={inView ? { clipPath: 'inset(0 0 0 0%)' } : undefined}
+        transition={{ duration: 1.2, ease }}
+      >
+        <motion.img
+          src={m.img}
+          alt={`${m.title} at the Gajanan Precision plant`}
+          loading="lazy"
+          initial={{ scale: 1.2 }}
+          animate={inView ? { scale: 1 } : undefined}
+          transition={{ duration: 1.6, ease }}
+        />
+      </motion.div>
+      <motion.div
+        className="mlist__body"
+        initial={{ opacity: 0, y: 30 }}
+        animate={inView ? { opacity: 1, y: 0 } : undefined}
+        transition={{ duration: 0.9, ease, delay: 0.3 }}
+      >
+        <span className="mlist__kind">{machineKinds[n]}</span>
+        <h3>{m.title}</h3>
+        <ul className="mlist__specs">
+          {m.points.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+        <Link to="/contact" className="link-arrow">Enquire about this machine <ArrowUpRight size={15} /></Link>
+      </motion.div>
     </article>
   )
 }
 
 function Machines() {
-  const [active, setActive] = useState(0)
   return (
-    <section className="section section--paper machines">
-      <div className="container">
-        <div className="head-row">
-          <SectionHead eyebrow="Core Services" title={['Machines that', ['make the difference.', 'accent']]} />
-          <Reveal delay={0.15}>
-            <Link to="/contact" className="btn btn--ghost">Enquire about machining <ArrowUpRight size={16} /></Link>
-          </Reveal>
+    <section className="section section--white mlist">
+      <div className="mlist__grid">
+        <div className="mlist__aside">
+          <div className="mlist__sticky">
+            <SectionHead eyebrow="Core Services" title={['Machines that', ['make the difference.', 'accent']]} />
+            <Reveal delay={0.15}>
+              <Link to="/contact" className="btn btn--ghost mlist__btn">Enquire about machining <ArrowUpRight size={16} /></Link>
+            </Reveal>
+          </div>
         </div>
-
-        <div className="mstory">
-          <div className="mstory__media">
-            <div className="mstory__frame">
-              {coreServices.map((m, n) => (
-                <motion.img
-                  key={m.img}
-                  src={m.img}
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  initial={false}
-                  animate={n === active
-                    ? { opacity: 1, scale: 1, clipPath: 'inset(0% 0% 0% 0%)' }
-                    : { opacity: 0, scale: 1.08, clipPath: n > active ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)' }}
-                  transition={{ duration: 0.9, ease }}
-                />
-              ))}
-              <div className="mstory__shade" />
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={active}
-                  className="mstory__tag"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.4, ease }}
-                >
-                  <span className="hero3__live" /> {coreServices[active].title}
-                </motion.span>
-              </AnimatePresence>
-              <div className="mstory__track" aria-hidden="true">
-                {coreServices.map((m, n) => <span key={m.title} className={n === active ? 'is-on' : n < active ? 'is-done' : ''} />)}
-              </div>
-            </div>
-          </div>
-
-          <div className="mstory__steps">
-            {coreServices.map((m, n) => (
-              <MachineStep key={m.title} m={m} n={n} active={n === active} onActive={setActive} />
-            ))}
-          </div>
+        <div className="mlist__items">
+          {coreServices.map((m, n) => <MachineItem key={m.title} m={m} n={n} />)}
         </div>
       </div>
     </section>
@@ -350,11 +388,7 @@ function MottoWord({ word, progress, range, keyWord }) {
 
 function Motto() {
   const ref = useRef(null)
-  const { scrollYProgress: pass } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const { scrollYProgress: read } = useScroll({ target: ref, offset: ['start 0.8', 'start 0.05'] })
-  const rot = useTransform(pass, [0, 1], [-50, 50])
-  const rotRev = useTransform(pass, [0, 1], [40, -40])
-  const bgY = useTransform(pass, [0, 1], ['-10%', '10%'])
   const x1 = useTransform(read, [0, 1], ['-6%', '0%'])
   const x2 = useTransform(read, [0, 1], ['6%', '0%'])
 
@@ -365,14 +399,6 @@ function Motto() {
 
   return (
     <section className="motto" ref={ref}>
-      <motion.div className="motto__bg" style={{ y: bgY }}>
-        <img src="/assets/machines/machine-3.webp" alt="" loading="lazy" />
-      </motion.div>
-      <div className="motto__shade" />
-      <div className="motto__dialwrap">
-        <motion.div className="motto__dial" style={{ rotate: rot }}><Dial /></motion.div>
-        <motion.div className="motto__dial" style={{ rotate: rotRev, scale: 0.72 }}><Dial ticks={72} every={6} opacity={0.12} /></motion.div>
-      </div>
 
       <div className="container">
         <Eyebrow>Our Motto</Eyebrow>
@@ -400,14 +426,16 @@ function Motto() {
             <span>Our Commitment</span>
             <strong>Built on four principles</strong>
           </Reveal>
-          <Stagger className="values" gap={0.1}>
-            {commitments.map((c) => (
-              <Item key={c.title} className="value spot" onMouseMove={spotlight}>
-                <span className="value__icon"><Icon name={c.icon} size={24} strokeWidth={1.5} /></span>
-                <div>
-                  <h3 className="h3">{c.title}</h3>
-                  <p>{c.text}</p>
+          <Stagger className="pcards" gap={0.1}>
+            {commitments.map((c, i) => (
+              <Item key={c.title} className="card pcard spot" onMouseMove={spotlight}>
+                <span className="card__bar" />
+                <div className="pcard__top">
+                  <span className="card__icon"><Icon name={c.icon} size={24} strokeWidth={1.5} /></span>
+                  <span className="pcard__num">{String(i + 1).padStart(2, '0')}</span>
                 </div>
+                <h3 className="h3">{c.title}</h3>
+                <p>{c.text}</p>
               </Item>
             ))}
           </Stagger>
@@ -506,38 +534,32 @@ function Clients() {
 function Faq() {
   const [a, setA] = useState(0)
   return (
-    <section className="section section--white">
-      <div className="container">
-        <SectionHead eyebrow="FAQ" title={['Questions buyers', ['ask us.', 'accent']]} />
-        <div className="qa">
-          <Stagger className="qa__list" gap={0.06} as="ul">
-            {faqs.map((f, n) => (
-              <Item as="li" key={f.q}>
-                <button className={`qa__q${a === n ? ' active' : ''}`} onClick={() => setA(n)} onMouseEnter={() => setA(n)} aria-pressed={a === n}>
-                  {a === n && <motion.span layoutId="qa-bg" className="qa__bg" transition={{ duration: 0.5, ease }} />}
-                  <span>{f.q}</span>
-                  <ArrowRight size={18} />
-                </button>
-              </Item>
-            ))}
-          </Stagger>
-          <Reveal className="qa__panel" delay={0.15}>
-            <div className="qa__dial" aria-hidden="true"><Dial ticks={60} every={5} opacity={0.3} /></div>
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={a}
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.45, ease }}
-              >
-                <h3>{faqs[a].q}</h3>
-                <p>{faqs[a].a}</p>
-              </motion.div>
-            </AnimatePresence>
-            <Link to="/contact" className="btn btn--light">Request a Quote <ArrowUpRight size={16} /></Link>
+    <section className="section section--white faq2">
+      <div className="container faq2__grid">
+        <div className="faq2__side">
+          <SectionHead eyebrow="FAQs" title={['Got questions?', ["We've got answers.", 'accent']]} />
+          <Reveal delay={0.15}>
+            <Link to="/contact" className="faq2__ask">Ask us anything <span><ArrowRight size={18} /></span></Link>
           </Reveal>
         </div>
+
+        <Stagger className="faq2__list" gap={0.06} as="ul">
+          {faqs.map((f, n) => {
+            const on = a === n
+            return (
+              <Item as="li" key={f.q} className={`faq2__item${on ? ' is-on' : ''}`}>
+                <button type="button" className="faq2__q" onClick={() => setA(on ? -1 : n)} aria-expanded={on}>
+                  <span className="faq2__num">{String(n + 1).padStart(2, '0')}</span>
+                  <span className="faq2__text">{f.q}</span>
+                  <span className="faq2__icon" aria-hidden="true">{on ? <Minus size={18} /> : <Plus size={18} />}</span>
+                </button>
+                <div className="faq2__a">
+                  <div><p>{f.a}</p></div>
+                </div>
+              </Item>
+            )
+          })}
+        </Stagger>
       </div>
     </section>
   )
@@ -551,16 +573,18 @@ export default function Home() {
       <About />
       <Products />
       <Machines />
-      <Motto />
       <MadeInIndia />
+      <Motto />
       <Testimonials items={homeTestimonials} />
       <Clients />
       <Faq />
+      {/* "Get In Touch" hidden on Home for now; restore by uncommenting this and the ContactSection import.
       <section className="section section--paper">
         <div className="container">
           <ContactSection />
         </div>
       </section>
+      */}
     </>
   )
 }

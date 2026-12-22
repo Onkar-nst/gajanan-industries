@@ -9,17 +9,19 @@ export default function Footer() {
 
   return (
     <footer className="footer">
-      <div className="container footer__cta">
-        <div className="footer__cta-inner">
-          <div>
-            <Eyebrow>Start a project</Eyebrow>
-            <SplitText className="footer__big" lines={['Let\u2019s engineer', ['your next part.', 'accent']]} />
+      <div className="footer__cta-band">
+        <div className="container footer__cta">
+          <div className="footer__cta-inner">
+            <div>
+              <Eyebrow>Start a project</Eyebrow>
+              <SplitText className="h2 footer__big" lines={['Let\u2019s engineer', ['your next part.', 'accent']]} />
+            </div>
+            <Reveal delay={0.15}>
+              <Link to="/contact" className="btn btn--light">
+                Contact Us <ArrowUpRight size={16} />
+              </Link>
+            </Reveal>
           </div>
-          <Reveal delay={0.15}>
-            <Link to="/contact" className="btn btn--light">
-              Contact Us <ArrowUpRight size={16} />
-            </Link>
-          </Reveal>
         </div>
       </div>
 
