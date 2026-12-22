@@ -389,7 +389,7 @@ export default function LatheModel({ className = '' }) {
       if (!w || !h) return
       renderer.setSize(w, h, false)
       camera.aspect = w / h
-      const d = Math.max(fitH, fitW / camera.aspect) * 0.98 + size.z * 0.3
+      const d = Math.max(fitH, fitW / camera.aspect) * 1.12 + size.z * 0.3
       camera.position.set(0, 0, d)
       camera.lookAt(0, 0, 0)
       camera.updateProjectionMatrix()

@@ -5,7 +5,7 @@ import {
   ArrowUpRight, ArrowRight, Phone, ShieldCheck, Cog, Boxes, MapPin, Navigation, Move, Settings2,
 } from 'lucide-react'
 import {
-  company, welcome, commitments, coreServices, homeTestimonials, clientLogos, productCategories, industries, faqs,
+  allPages, company, welcome, commitments, coreServices, homeTestimonials, clientLogos, productCategories, industries, faqs,
 } from '../data/content'
 import { indiaMap } from '../data/indiaMap'
 import { Reveal, SplitText, Stagger, Item, Counter, Eyebrow, spotlight, ease } from '../components/Motion'
@@ -13,6 +13,7 @@ import SectionHead from '../components/SectionHead'
 import ContactSection from '../components/ContactSection'
 import Icon from '../components/Icon'
 import Dial from '../components/Dial'
+import Testimonials from '../components/Testimonials'
 
 const LatheModel = lazy(() => import('../components/LatheModel'))
 
@@ -63,8 +64,9 @@ function Hero() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.4, ease, delay: 0.2 }}
         >
-          <div className="hero3__disc" aria-hidden="true" />
-          <motion.div className="hero3__dial" style={{ rotate: dialRot }}><Dial opacity={0.28} /></motion.div>
+          <div className="hero3__orbit" aria-hidden="true">
+            <motion.div className="hero3__dial" style={{ rotate: dialRot }}><Dial opacity={0.22} /></motion.div>
+          </div>
           <Suspense fallback={null}><LatheModel /></Suspense>
           <motion.span className="hero3__tag hero3__tag--a" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 2, duration: 0.8, ease }}>
             <span className="hero3__live" /> Live CNC turning
@@ -137,7 +139,7 @@ function About() {
           <Eyebrow>About Gajanan</Eyebrow>
           <SplitText className="h2" lines={['Welcome to', ['Gajanan Precision', 'accent'], 'Industries']} />
           <Reveal className="prose" delay={0.1}>
-            {welcome.map((p) => <p key={p.slice(0, 20)}>{p}</p>)}
+            <p>{welcome[0]}</p>
           </Reveal>
           <Stagger className="stats kpis" gap={0.1}>
             {[
@@ -159,6 +161,8 @@ function About() {
 }
 
 /* --------------------------------------------- products: horizontal rail */
+
+const productsOn = allPages.some((p) => p.to === '/products' && p.show)
 
 const productPicks = {
   'engine-components': '2',
@@ -205,7 +209,7 @@ function Products() {
   const cards = (
     <>
       {productCategories.map((c) => (
-        <Link key={c.slug} to="/contact" className="rail__card" aria-label={`Enquire about ${c.name}`}>
+        <Link key={c.slug} to={productsOn ? `/products?category=${c.slug}` : '/contact'} className="rail__card" aria-label={productsOn ? `View ${c.name}` : `Enquire about ${c.name}`}>
           <span className="rail__disc">
             <img src={`/assets/products/${c.slug}/${productPicks[c.slug]}.webp`} alt={c.name} loading="lazy" draggable={false} />
           </span>
@@ -456,48 +460,6 @@ function MadeInIndia() {
 
 /* ---------------------------------------------------------- testimonials */
 
-function Testimonials() {
-  const [i, setI] = useState(0)
-  const t = homeTestimonials[i]
-  useEffect(() => {
-    const id = setTimeout(() => setI((n) => (n + 1) % homeTestimonials.length), 7000)
-    return () => clearTimeout(id)
-  }, [i])
-  const initials = (name) => name.split(' ').map((p) => p[0]).join('').slice(0, 2)
-  return (
-    <section className="section section--white tm3">
-      <div className="container tm3__inner">
-        <Eyebrow>Customer Testimonials</Eyebrow>
-        <div className="tm3__stage">
-          <AnimatePresence mode="wait">
-            <motion.blockquote
-              key={i}
-              className="tm3__quote"
-              initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -16, filter: 'blur(8px)' }}
-              transition={{ duration: 0.6, ease }}
-            >
-              &ldquo;{t.quote}&rdquo;
-            </motion.blockquote>
-          </AnimatePresence>
-        </div>
-        <div className="tm3__people" role="tablist" aria-label="Testimonials">
-          {homeTestimonials.map((p, n) => (
-            <button key={p.name} role="tab" aria-selected={n === i} className={`tm3__person${n === i ? ' active' : ''}`} onClick={() => setI(n)}>
-              <span className="avatar">{initials(p.name)}</span>
-              <span className="tm3__who"><strong>{p.name}</strong><small>{p.role}</small></span>
-              {n === i && (
-                <motion.i key={i} className="tm3__timer" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 7, ease: 'linear' }} />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
 /* --------------------------------------------------------------- clients */
 
 function Clients() {
@@ -574,7 +536,7 @@ export default function Home() {
       <Machines />
       <Motto />
       <MadeInIndia />
-      <Testimonials />
+      <Testimonials items={homeTestimonials} />
       <Clients />
       <Faq />
       <section className="section section--paper">

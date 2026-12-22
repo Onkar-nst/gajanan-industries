@@ -27,7 +27,7 @@ function ContactHero() {
   const quick = [
     { icon: Phone, label: 'Call us', value: company.phone, href: company.phoneHref },
     { icon: Mail, label: 'Email us', value: company.email, href: `mailto:${company.email}` },
-    { icon: MapPin, label: 'Visit us', value: 'Vasai East, Maharashtra', href: '#visit' },
+    { icon: MapPin, label: 'Visit us', value: 'Vasai East', href: '#visit' },
   ]
 
   return (
@@ -76,8 +76,9 @@ function ContactHero() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.4, ease, delay: 0.2 }}
         >
-          <div className="hero3__disc" aria-hidden="true" />
-          <motion.div className="hero3__dial" style={{ rotate: dialRot }}><Dial opacity={0.28} /></motion.div>
+          <div className="hero3__orbit" aria-hidden="true">
+            <motion.div className="hero3__dial" style={{ rotate: dialRot }}><Dial opacity={0.22} /></motion.div>
+          </div>
           <Suspense fallback={null}><GearModel /></Suspense>
           <motion.span className="hero3__tag hero3__tag--a" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 2, duration: 0.8, ease }}>
             <Cog size={14} /> Precision gear set
