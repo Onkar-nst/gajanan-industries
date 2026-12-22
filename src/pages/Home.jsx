@@ -12,25 +12,9 @@ import { Reveal, SplitText, Stagger, Item, Counter, Eyebrow, spotlight, ease } f
 import SectionHead from '../components/SectionHead'
 import ContactSection from '../components/ContactSection'
 import Icon from '../components/Icon'
+import Dial from '../components/Dial'
 
-const GearModel = lazy(() => import('../components/GearModel'))
-
-/** Precision dial: a ring of tick marks, used as a recurring motif. */
-function Dial({ ticks = 120, r = 48, len = [1.4, 3.2], every = 10, opacity = 0.16 }) {
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r={r + 0.6} fill="none" stroke="currentColor" strokeOpacity={opacity * 0.7} strokeWidth="0.15" />
-      {Array.from({ length: ticks }).map((_, n) => (
-        <line
-          key={n}
-          x1="50" y1={50 - r} x2="50" y2={50 - r + (n % every === 0 ? len[1] : len[0])}
-          stroke="currentColor" strokeWidth={n % every === 0 ? 0.3 : 0.15} strokeOpacity={n % every === 0 ? opacity * 2 : opacity}
-          transform={`rotate(${(360 / ticks) * n} 50 50)`}
-        />
-      ))}
-    </svg>
-  )
-}
+const LatheModel = lazy(() => import('../components/LatheModel'))
 
 /* ------------------------------------------------------------------ hero */
 
@@ -81,9 +65,9 @@ function Hero() {
         >
           <div className="hero3__disc" aria-hidden="true" />
           <motion.div className="hero3__dial" style={{ rotate: dialRot }}><Dial opacity={0.28} /></motion.div>
-          <Suspense fallback={null}><GearModel /></Suspense>
+          <Suspense fallback={null}><LatheModel /></Suspense>
           <motion.span className="hero3__tag hero3__tag--a" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 2, duration: 0.8, ease }}>
-            <Settings2 size={15} /> CNC machined in Vasai
+            <span className="hero3__live" /> Live CNC turning
           </motion.span>
           <motion.span className="hero3__tag hero3__tag--b" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.3, duration: 0.8, ease }}>
             <Move size={14} /> Drag to rotate
