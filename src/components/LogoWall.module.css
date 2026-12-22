@@ -1,0 +1,61 @@
+.row {
+  --fade: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+  margin: 0 calc(var(--gutter) * -1);
+  overflow: hidden;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+.row + .row {
+  margin-top: 16px;
+}
+.track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  padding: 6px 0;
+  animation: slide 50s linear infinite;
+}
+.row:hover .track {
+  animation-play-state: paused;
+}
+.reverse {
+  animation-direction: reverse;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 164px;
+  height: 104px;
+  padding: 14px;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  background: #fff;
+  transition: border-color 0.3s, transform 0.4s var(--ease-out-quart), box-shadow 0.4s;
+}
+.tile img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 76px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.72;
+  transition: filter 0.4s, opacity 0.4s;
+}
+.tile:hover {
+  border-color: var(--c-navy);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 30px -20px rgba(0, 0, 0, 0.35);
+}
+.tile:hover img {
+  filter: none;
+  opacity: 1;
+}
+@keyframes slide {
+  to { transform: translateX(calc(-50% - 8px)); }
+}
+@media (max-width: 690px) {
+  .tile { width: 132px; height: 88px; }
+  .tile img { max-height: 60px; }
+}

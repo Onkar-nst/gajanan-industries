@@ -1,0 +1,25 @@
+.row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  align-items: center;
+  gap: 24px;
+}
+.copy {
+  max-width: 46em;
+  padding: 1.6vw 0;
+}
+.number {
+  justify-self: end;
+  font-weight: 300;
+  font-size: 6vw;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 999px) {
+  .copy { padding: 12px 0; }
+  .number { font-size: 60px; }
+}
+@media (max-width: 690px) {
+  .row { grid-template-columns: 1fr auto; }
+  .number { font-size: 38px; }
+}

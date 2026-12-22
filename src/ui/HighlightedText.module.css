@@ -1,0 +1,18 @@
+.text {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: max(2vw, 24px);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+}
+
+.mark {
+  font-weight: 600;
+  background-image: var(--gradient-highlight);
+  background-repeat: no-repeat;
+  background-position: left center;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.04em 0.14em;
+}

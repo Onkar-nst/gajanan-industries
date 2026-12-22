@@ -1,0 +1,28 @@
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  margin: 0;
+  translate: -50% -50%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.noCursor,
+.noCursor * {
+  cursor: none !important;
+}
+
+@media (hover: none) {
+  .cursor {
+    display: none;
+  }
+}

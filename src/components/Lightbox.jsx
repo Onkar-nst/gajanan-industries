@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
-import { ease } from './Motion'
+import { ease as curves } from '../lib/motion'
 import { useScrollLock } from './SmoothScroll'
+
+const ease = curves.outQuart
 
 /**
  * items: [{ src, title, meta }]
@@ -24,7 +27,8 @@ export default function Lightbox({ items, index, onChange, onClose, scrollable =
   }, [open, index, items.length, onChange, onClose])
 
   const item = open ? items[index] : null
-  return (
+  // On <body>, so it sits above the fixed header.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -79,6 +83,7 @@ export default function Lightbox({ items, index, onChange, onClose, scrollable =
           </motion.figure>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

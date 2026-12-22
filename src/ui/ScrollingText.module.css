@@ -1,0 +1,44 @@
+.root {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--text);
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--loop) linear infinite;
+}
+
+/* "ltr" text travels toward the right */
+.marquee:not(.rtl) {
+  animation-direction: reverse;
+}
+
+.track {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.item {
+  display: block;
+  padding-right: 0.1em;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

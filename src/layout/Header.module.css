@@ -1,0 +1,212 @@
+.header {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gutter);
+  color: var(--c-black);
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0);
+  box-shadow: 0 1px 0 rgba(10, 10, 10, 0);
+  transition: background 0.35s, box-shadow 0.35s, color 0.3s;
+}
+.header > * {
+  pointer-events: auto;
+}
+
+.light {
+  color: #fff;
+}
+
+/* Scrolled: solid bar */
+.solid {
+  pointer-events: auto;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(10, 10, 10, 0.08);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: color 0.3s;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* White pill with the phone number — scales up with a shadow on hover. */
+.phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 22px;
+  border-radius: 100px;
+  background: #fff;
+  color: #000;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: transform 0.45s var(--ease-out-quart), box-shadow 0.45s var(--ease-out-quart);
+}
+.phone:hover {
+  transform: scale(1.05);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+/* Black circular menu button with three lines that morph to an X. */
+.menuBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.45s var(--ease-out-quart);
+}
+.menuBtn:hover {
+  transform: scale(1.08);
+}
+
+.lines {
+  position: relative;
+  width: 18px;
+  height: 12px;
+}
+.lines span {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.5s var(--ease-material), width 0.4s var(--ease-out-quart), opacity 0.3s;
+}
+.lines span:nth-child(1) {
+  top: 0;
+}
+.lines span:nth-child(2) {
+  top: 5px;
+  width: 70%;
+}
+.lines span:nth-child(3) {
+  top: 10px;
+}
+.menuBtn:hover .lines span:nth-child(2) {
+  width: 100%;
+}
+
+.menuOpen .lines span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+.menuOpen .lines span:nth-child(2) {
+  opacity: 0;
+}
+.menuOpen .lines span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+@media (max-width: 999px) {
+  .header {
+    padding: 0 var(--gutter);
+  }
+  .logo {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 690px) {
+  .header {
+    padding: 0 var(--gutter);
+  }
+  .phone {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .phoneText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .actions {
+    gap: 12px;
+  }
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.name small {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0;
+  opacity: 0.75;
+}
+
+@media (max-width: 690px) {
+  .logo {
+    gap: 10px;
+  }
+  .logo img {
+    width: 62px;
+    height: auto;
+  }
+  .name {
+    font-size: 15px;
+  }
+}
+
+/* Menu in the bar (desktop); smaller screens use the round button */
+.links {
+  display: none;
+}
+@media (min-width: 1340px) {
+  .links {
+    display: flex;
+    gap: 30px;
+    margin: 0 34px 0 auto;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .link {
+    position: relative;
+    padding: 6px 0;
+  }
+  .link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease-out-quart);
+  }
+  .link:hover::after,
+  .active::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .menuBtn {
+    display: none;
+  }
+}
+
+.header {
+  white-space: nowrap;
+}

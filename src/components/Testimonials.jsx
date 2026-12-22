@@ -1,99 +1,116 @@
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { Star, Quote, ArrowLeft, ArrowRight } from 'lucide-react'
-import { Reveal, ease } from './Motion'
-import SectionHead from './SectionHead'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useInView, useReducedMotion } from 'motion/react'
+import { ease } from '../lib/motion'
+import { Reveal } from '../ui/Reveal'
+import { SplitText } from '../ui/SplitText'
+import styles from './Testimonials.module.css'
 
-const initials = (name) => name.replace(/\(.*?\)/g, '').replace(/^(Colonel|Mr\.|Ms\.)\s/, '').split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2)
-const swipe = {
-  enter: (d) => ({ opacity: 0, x: d * 60 }),
-  center: { opacity: 1, x: 0, transition: { duration: 0.45, ease } },
-  exit: (d) => ({ opacity: 0, x: d * -60, transition: { duration: 0.22 } }),
-}
-const roleOf = (p) => (p.company ? `${p.role}, ${p.company}` : p.role)
+const HOLD = 6500
 
-/** Heading and a list of people on the left, the chosen quote on a stacked navy card on the right (Home and Clientele). */
+const initials = (name) => name.replace(/^(Mr|Mrs|Ms|Dr)\.? /, '').split(' ').map((w) => w[0]).slice(0, 2).join('')
+const roleOf = (t) => (t.company ? `${t.role}, ${t.company}` : t.role)
+
+/* Resting place of a card by its distance from the front of the deck. */
+const pose = (depth) =>
+  depth === 0 ? { y: 0, x: 0, rotate: 0, scale: 1, opacity: 1 }
+  : depth === 1 ? { y: 20, x: 14, rotate: 2.2, scale: 0.97, opacity: 1 }
+  : depth === 2 ? { y: 38, x: 26, rotate: 4.2, scale: 0.94, opacity: 1 }
+  : { y: 38, x: 26, rotate: 4.2, scale: 0.94, opacity: 0 }
+
+/** Client quotes: names on the left, a deck of quote cards on the right that turns on its own. */
 export default function Testimonials({
   items,
-  eyebrow = 'Testimonials',
-  title = ["What it's like to work", ['with Gajanan Precision.', 'accent']],
-  className = 'section--white',
-  long = false,
+  label = 'Testimonials',
+  title = 'What our clients say',
+  lead = 'Manufacturers come back to us for the same reasons: parts that match the drawing, deliveries that arrive when promised, and a team that answers.',
+  className = '',
 }) {
-  const [[i, dir], setState] = useState([0, 1])
+  const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
-  const ms = 3000
-  const t = items[i]
-  const go = (d) => setState(([n]) => [(n + d + items.length) % items.length, d])
-  const pick = (n) => n !== i && setState([n, n > i ? 1 : -1])
+  const ref = useRef(null)
+  const inView = useInView(ref, { amount: 0.3 })
+  const still = useReducedMotion()
+  const n = items.length
+  const running = inView && !paused && !still && n > 1
 
-  // auto-swipe to the next card every 3s, looping; pauses while hovered
   useEffect(() => {
-    if (paused) return
-    const id = setTimeout(() => go(1), ms)
-    return () => clearTimeout(id)
-  }, [i, paused, items.length])
+    if (!running) return undefined
+    const t = setTimeout(() => setActive((a) => (a + 1) % n), HOLD)
+    return () => clearTimeout(t)
+  }, [running, active, n])
 
   return (
-    <section className={`section ${className} tm4${long ? ' tm4--long' : ''}`}>
-      <div className="container tm4__inner" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-        <div className="tm4__side">
-          <SectionHead eyebrow={eyebrow} title={title} />
-          <Reveal className="tm4__list" y={24} delay={0.1}>
-            <div role="tablist" aria-label="Testimonials">
-              {items.map((p, n) => (
-                <button key={p.name} type="button" role="tab" aria-selected={n === i} className={`tm4__row${n === i ? ' is-on' : ''}`} onClick={() => pick(n)}>
-                  <span className="tm4__name">{p.name}</span>
-                  <span className="tm4__role">{roleOf(p)}</span>
-                  {n === i && (
-                    <motion.i
-                      key={`${i}-${paused}`}
-                      className="tm4__timer"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: paused ? 0 : 1 }}
-                      transition={{ duration: paused ? 0.3 : ms / 1000, ease: 'linear' }}
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
-          </Reveal>
-        </div>
+    <section ref={ref} className={`${styles.section} ${className}`}>
+      <div className={styles.intro}>
+        <Reveal as="p" className="h5 eyebrow">{label}</Reveal>
+        <SplitText as="h2" text={title} className="t-section" />
+        <Reveal as="p" delay={0.1} className={styles.lead}>{lead}</Reveal>
 
-        <Reveal className="tm4__deck" y={40} delay={0.15}>
-          <span className="tm4__back tm4__back--2" aria-hidden="true" />
-          <span className="tm4__back tm4__back--1" aria-hidden="true" />
-          <article className="tm4__card" aria-live="polite">
-            <div className="tm4__top">
-              <span className="tm4__stars" aria-label="Five star review">
-                {[0, 1, 2, 3, 4].map((k) => <Star key={k} size={18} fill="currentColor" strokeWidth={0} />)}
-              </span>
-              <Quote className="tm4__mark" size={34} strokeWidth={1.6} aria-hidden="true" />
-            </div>
-            <AnimatePresence mode="wait" initial={false} custom={dir}>
-              <motion.div
-                key={i}
-                className="tm4__body"
-                custom={dir}
-                variants={swipe}
-                initial="enter"
-                animate="center"
-                exit="exit"
-              >
-                <blockquote className="tm4__quote">&ldquo;{t.quote}&rdquo;</blockquote>
-                <div className="tm4__foot">
-                  <span className="tm4__avatar">{initials(t.name)}</span>
-                  <span className="tm4__who"><strong>{t.name}</strong><small>{roleOf(t)}</small></span>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-            <div className="tm4__nav">
-              <button type="button" onClick={() => go(-1)} aria-label="Previous testimonial"><ArrowLeft size={17} /></button>
-              <button type="button" onClick={() => go(1)} aria-label="Next testimonial"><ArrowRight size={17} /></button>
-            </div>
-          </article>
+        <Reveal as="ul" delay={0.15} className={styles.names}>
+          {items.map((t, i) => (
+            <li key={t.name}>
+              <button type="button" onClick={() => setActive(i)} aria-current={i === active} className={i === active ? styles.on : ''}>
+                <strong>{t.name}</strong>
+                <small>{roleOf(t)}</small>
+              </button>
+              {i === active && (
+                <span
+                  key={`${active}-${running}`}
+                  className={styles.bar}
+                  style={running ? { animationDuration: `${HOLD}ms` } : { animation: 'none', transform: 'none' }}
+                  aria-hidden="true"
+                />
+              )}
+            </li>
+          ))}
         </Reveal>
       </div>
+
+      <Reveal delay={0.1} className={styles.deckWrap}>
+        <div
+          className={styles.deck}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
+          {items.map((t, i) => {
+            const depth = (i - active + n) % n
+            const front = depth === 0
+            return (
+              <motion.figure
+                key={t.name}
+                className={`${styles.card} ${front ? '' : depth % 2 ? styles.navy : styles.accent}`}
+                initial={false}
+                animate={pose(depth)}
+                transition={{ duration: 0.7, ease: ease.outQuart }}
+                style={{ zIndex: n - depth, pointerEvents: depth > 2 ? 'none' : 'auto' }}
+                aria-hidden={!front}
+                onClick={() => setActive(front ? (active + 1) % n : i)}
+              >
+                <div className={styles.cardTop}>
+                  <span className={styles.stars} role="img" aria-label="5 out of 5 stars">★★★★★</span>
+                  <span className={styles.mark} aria-hidden="true">”</span>
+                </div>
+                <blockquote>“{t.quote}”</blockquote>
+                <figcaption>
+                  <span className={styles.avatar} aria-hidden="true">{initials(t.name)}</span>
+                  <span>
+                    <strong>{t.name}</strong>
+                    <small>{roleOf(t)}</small>
+                  </span>
+                </figcaption>
+              </motion.figure>
+            )
+          })}
+        </div>
+
+        <div className={styles.dots}>
+          {items.map((t, i) => (
+            <button key={t.name} type="button" onClick={() => setActive(i)} aria-label={`Show quote from ${t.name}`} aria-current={i === active} className={i === active ? styles.on : ''} />
+          ))}
+        </div>
+      </Reveal>
     </section>
   )
 }

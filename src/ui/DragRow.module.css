@@ -1,0 +1,17 @@
+.viewport {
+  outline-offset: 8px;
+  cursor: grab;
+}
+.track {
+  display: flex;
+  width: max-content;
+  touch-action: pan-y;
+  user-select: none;
+}
+.track img {
+  pointer-events: none;
+  transition: transform 0.7s var(--ease-out-quart);
+}
+.dragging img {
+  transform: scale(0.96);
+}

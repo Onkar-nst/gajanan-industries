@@ -1,0 +1,212 @@
+.section {
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  align-items: center;
+  gap: 6vw;
+  padding: 8vw var(--gutter);
+  overflow: hidden;
+}
+
+.lead {
+  max-width: 46ch;
+  margin-top: 22px;
+  color: var(--c-muted);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+/* Names: the bar under the current one fills while its quote is showing. */
+.names {
+  margin-top: 40px;
+  border-bottom: 1px solid var(--c-line);
+}
+.names li {
+  position: relative;
+  border-top: 1px solid var(--c-line);
+}
+.names button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 17px 0;
+  color: var(--c-muted);
+  text-align: left;
+  transition: color 0.3s;
+}
+.names button:hover,
+.names .on {
+  color: var(--c-black);
+}
+.names strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 19px;
+}
+.names small {
+  color: var(--c-muted);
+  font-size: 14px;
+  text-align: right;
+}
+.bar {
+  position: absolute;
+  inset: auto 0 -1px;
+  z-index: 1;
+  height: 2px;
+  background: var(--c-accent);
+  transform-origin: left;
+  animation: fill linear both;
+  pointer-events: none;
+}
+@keyframes fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Deck: every card shares one grid cell, so the deck is as tall as the longest quote. */
+.deckWrap {
+  padding: 0 30px 44px 0;
+}
+.deck {
+  display: grid;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.card {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+  margin: 0;
+  padding: 38px 40px 34px;
+  border: 1px solid rgba(10, 10, 10, 0.09);
+  background: #fff;
+  box-shadow: 0 26px 56px -24px rgba(15, 27, 48, 0.3);
+  cursor: pointer;
+  user-select: none;
+  transform-origin: 50% 100%;
+  transition: background 0.5s, border-color 0.5s;
+}
+.navy,
+.accent {
+  border-color: transparent;
+  box-shadow: none;
+}
+.navy { background: var(--c-navy); }
+.accent { background: var(--c-accent); }
+.navy > *,
+.accent > * {
+  opacity: 0;
+}
+.card > * {
+  transition: opacity 0.35s;
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 30px;
+  margin-bottom: 22px;
+}
+.stars {
+  color: var(--c-accent);
+  font-size: 17px;
+  letter-spacing: 3px;
+}
+.mark {
+  color: rgba(34, 57, 95, 0.2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 76px;
+  line-height: 0.9;
+}
+.card blockquote {
+  flex: 1;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(19px, 1.55vw, 23px);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.card figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--c-line);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c-navy);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.card figcaption strong,
+.card figcaption small {
+  display: block;
+}
+.card figcaption strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+.card figcaption small {
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.dots {
+  display: none;
+}
+
+@media (max-width: 999px) {
+  .section {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    padding: 12vw var(--gutter);
+  }
+  .names {
+    display: none;
+  }
+  .deckWrap {
+    padding: 0 18px 0 0;
+  }
+  .deck {
+    margin: 0;
+  }
+  .card {
+    min-height: 320px;
+    padding: 28px 26px 26px;
+  }
+  .dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 64px;
+  }
+  .dots button {
+    width: 28px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--c-line);
+    transition: background 0.3s, width 0.3s;
+  }
+  .dots .on {
+    width: 48px;
+    background: var(--c-accent);
+  }
+}
+@media (max-width: 690px) {
+  .section {
+    padding: 17vw var(--gutter);
+  }
+}

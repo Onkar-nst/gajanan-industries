@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { motion } from 'motion/react'
-import { ease } from './Motion'
+import { ease as curves } from '../lib/motion'
 import { useScrollLock } from './SmoothScroll'
+
+const ease = curves.outQuart
 
 const MIN_MS = 1700
 const MAX_MS = 4000

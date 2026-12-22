@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { MapPin, Phone, Mail, Clock, Send, CircleCheck, ArrowUpRight, ShieldCheck, Factory } from 'lucide-react'
 import { company, subjects } from '../data/content'
-import { Reveal, Stagger, Item, SplitText, Eyebrow, ease } from './Motion'
+import { ease as curves } from '../lib/motion'
+import buttons from '../ui/Buttons.module.css'
+
+const ease = curves.outQuart
 
 const empty = { name: '', company: '', email: '', phone: '', subject: '', message: '', updates: false }
 
@@ -58,7 +60,7 @@ export function ContactForm({ title = 'Send Us a Message', intro, className = ''
   )
 
   return (
-    <form className={`form ${className}`} onSubmit={handleSubmit} noValidate>
+    <form className={className} onSubmit={handleSubmit} noValidate>
       <AnimatePresence mode="wait">
         {sent ? (
           <motion.div
@@ -68,18 +70,17 @@ export function ContactForm({ title = 'Send Us a Message', intro, className = ''
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease }}
           >
-            <span className="card__icon"><CircleCheck size={26} /></span>
             <h3 className="h3">Thank you, {v.name.split(' ')[0]}.</h3>
-            <p className="lead">
+            <p className="t-lead">
               Your email app should now be open with your message ready to send to {company.email}.
               If it didn&rsquo;t open, write to us directly or call {company.phone}.
             </p>
-            <button type="button" className="link-arrow" onClick={() => { setV(empty); setSent(false) }}>
+            <button type="button" className={buttons.underline} onClick={() => { setV(empty); setSent(false) }}>
               Send another message
             </button>
           </motion.div>
         ) : (
-          <motion.div key="form" style={{ display: 'grid', gap: 22 }} exit={{ opacity: 0, y: -10 }}>
+          <motion.div key="form" className="form" exit={{ opacity: 0, y: -10 }}>
             <div className="form__head">
               <h3 className="h3">{title}</h3>
               {intro && <p>{intro}</p>}
@@ -107,59 +108,16 @@ export function ContactForm({ title = 'Send Us a Message', intro, className = ''
             </label>
             <div className="form__foot">
               <span className="form__note">* Required fields. We typically respond within 24 hours.</span>
-              <button type="submit" className="btn">Send Message <Send size={16} /></button>
+              <button type="submit" className={buttons.pill}>
+                <span>Send Message</span>
+                <span className={buttons.pillIcon} aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" width="12" height="12"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" strokeWidth="1.6" /></svg>
+                </span>
+              </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
     </form>
-  )
-}
-
-/** Home page contact block: one card, navy contact panel on the left and the form on the right. */
-export default function ContactSection({ headingAs = 'h2' }) {
-  const rows = [
-    { icon: Phone, label: 'Call us', value: company.phone, href: company.phoneHref },
-    { icon: Mail, label: 'Email us', value: company.email, href: `mailto:${company.email}` },
-    { icon: MapPin, label: 'Visit the plant', value: company.address, href: company.mapLink, ext: true },
-    { icon: Clock, label: 'Working hours', value: `${company.hours[0]}. ${company.hours[1]}.` },
-  ]
-
-  return (
-    <Reveal className="touch" y={60}>
-      <div className="touch__info">
-        <span className="touch__ring" aria-hidden="true" />
-        <span className="touch__ring touch__ring--2" aria-hidden="true" />
-        <Eyebrow>Get In Touch</Eyebrow>
-        <SplitText as={headingAs} className="h2" lines={["Let's talk", ['precision.', 'accent']]} />
-        <Stagger className="touch__rows" gap={0.08}>
-          {rows.map(({ icon: I, label, value, href, ext }) => {
-            const inner = (
-              <>
-                <span className="touch__icon"><I size={19} strokeWidth={1.7} /></span>
-                <span className="touch__text"><small>{label}</small><span>{value}</span></span>
-                {href && <ArrowUpRight className="touch__arrow" size={18} />}
-              </>
-            )
-            return (
-              <Item key={label}>
-                {href ? (
-                  <a className="touch__row" href={href} {...(ext ? { target: '_blank', rel: 'noreferrer' } : {})}>{inner}</a>
-                ) : (
-                  <div className="touch__row">{inner}</div>
-                )}
-              </Item>
-            )
-          })}
-        </Stagger>
-        <div className="touch__foot">
-          <span><ShieldCheck size={16} /> ISO 9001:2015 Certified</span>
-          <span><Factory size={16} /> {company.hours[2]}</span>
-        </div>
-      </div>
-      <div className="touch__form">
-        <ContactForm />
-      </div>
-    </Reveal>
   )
 }

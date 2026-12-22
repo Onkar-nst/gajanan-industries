@@ -1,0 +1,38 @@
+.intro {
+  padding: var(--page-top) var(--gutter) 4vw;
+}
+.title {
+  max-width: 13em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 6.4vw;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 32px;
+  margin-top: 36px;
+}
+.figure {
+  margin: 0 var(--gutter);
+}
+.photo {
+  height: 84vh;
+}
+.figure figcaption {
+  margin-top: 12px;
+  color: var(--c-muted);
+  font-size: 15px;
+}
+@media (max-width: 999px) {
+  .title { font-size: 8.4vw; }
+  .photo { height: 60vh; }
+}
+@media (max-width: 690px) {
+  .intro { padding-bottom: 9vw; }
+  .title { font-size: 11vw; }
+  .photo { height: 46vh; }
+}

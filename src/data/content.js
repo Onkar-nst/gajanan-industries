@@ -36,6 +36,12 @@ export const allPages = [
 
 export const nav = allPages.filter((p) => p.show)
 
+/** True while a page is switched on in allPages. */
+export const isShown = (to) => nav.some((p) => p.to === to.split('?')[0])
+
+/** Path to a page, or the contact page while that page is hidden. */
+export const pathTo = (to) => (nav.some((p) => p.to === to.split('?')[0]) ? to : '/contact')
+
 /* ---------------------------------- HOME ---------------------------------- */
 
 export const heroSlides = [

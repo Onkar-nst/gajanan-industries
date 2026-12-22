@@ -1,0 +1,62 @@
+/* Width of the revealed menu column (desktop / tablet). */
+:root {
+  --ocm-w: max(340px, 30vw);
+}
+
+.stage {
+  position: relative;
+  z-index: 2;
+  background: var(--c-white);
+}
+
+.shifted {
+  position: relative;
+  z-index: 3;
+  transition: transform 0.8s var(--ease-material);
+}
+
+/* Fixed layer for the header, so it can shift with the page when the menu opens. */
+.headerLayer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+}
+
+/* Push the page left so its right edge meets the menu column, and shrink it. */
+.isOpen {
+  transform: translateX(calc(10vw - var(--ocm-w))) scale(0.8);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  right: var(--ocm-w);
+  z-index: 40;
+  cursor: pointer;
+}
+
+.skip {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: #fff;
+  color: #000;
+  border-radius: 6px;
+}
+.skip:focus {
+  top: 16px;
+}
+
+/* On phones the menu covers the screen instead of pushing the page. */
+@media (max-width: 690px) {
+  .isOpen {
+    transform: none;
+  }
+  .scrim {
+    display: none;
+  }
+}

@@ -1,0 +1,110 @@
+.section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 4vw 0 6vw;
+  scroll-margin-top: 0;
+}
+
+/* 8% outer padding; a little less on the side facing the photos so
+   two-line headings fit. */
+.copy {
+  padding: 8vw 6vw 8vw 8vw;
+}
+.imagesLeft .copy {
+  padding: 8vw 8vw 8vw 6vw;
+}
+
+.label {
+  margin-bottom: 18px;
+}
+
+.heading {
+  margin-bottom: 24px;
+}
+
+.body {
+  max-width: 34em;
+}
+
+/* Photos */
+.visual {
+  position: relative;
+  padding-left: 20%;
+}
+.large {
+  height: 90vh;
+}
+.small {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 40%;
+  margin-top: -25vh;
+  z-index: 2;
+}
+.smallImg {
+  height: 50vh;
+  box-shadow: var(--shadow-xl);
+}
+
+/* Mirrored variant: photos left, copy right */
+.imagesLeft .visual {
+  order: -1;
+  padding-left: 0;
+  padding-right: 20%;
+}
+.imagesLeft .small {
+  left: auto;
+  right: 0;
+}
+
+@media (max-width: 999px) {
+  .section,
+  .spacious {
+    grid-template-columns: 1fr;
+    padding: 10vw var(--gutter) 6vw;
+  }
+  .visual,
+  .imagesLeft .visual {
+    order: -1;
+    padding-left: 10%;
+    padding-right: 0;
+    margin-bottom: 8vw;
+  }
+  .imagesLeft .small {
+    left: 0;
+    right: auto;
+  }
+  .large {
+    height: 70vh;
+  }
+  .smallImg {
+    height: 40vh;
+  }
+  .small {
+    margin-top: -20vh;
+  }
+  .copy,
+  .imagesLeft .copy {
+    padding: 0;
+  }
+  .body {
+    padding-right: 25%;
+  }
+}
+
+@media (max-width: 690px) {
+  .large {
+    height: 60vh;
+  }
+  .smallImg {
+    height: 35vh;
+  }
+  .small {
+    margin-top: -17.5vh;
+  }
+  .body {
+    padding-right: 0;
+  }
+}

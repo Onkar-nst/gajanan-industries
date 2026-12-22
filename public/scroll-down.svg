@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <path id="ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/>
+  </defs>
+  <text fill="#fff" font-family="Helvetica, Arial, sans-serif" font-size="15" textLength="488" font-weight="500">
+    <textPath href="#ring" textLength="488">SCROLL DOWN · SCROLL DOWN · </textPath>
+  </text>
+</svg>

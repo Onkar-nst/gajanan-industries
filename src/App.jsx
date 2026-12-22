@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { ArrowUp } from 'lucide-react'
-import Header from './components/Header'
-import Footer from './components/Footer'
-import PageTransition from './components/PageTransition'
+import { SiteShell } from './layout/SiteShell'
+import Footer from './layout/Footer'
 import Preloader from './components/Preloader'
 import { allPages, company } from './data/content'
 import { useLenis } from './components/SmoothScroll'
@@ -57,60 +56,44 @@ function ToTop() {
 }
 
 const pageElements = {
+  '/': <Home />,
   '/about': <About />,
   '/facilities': <Facilities />,
   '/clientele': <Clientele />,
   '/awards': <Awards />,
   '/products': <Products />,
+  '/contact': <Contact />,
 }
 
 export default function App() {
-  const location = useLocation()
-  const lenis = useLenis()
+  const { pathname } = useLocation()
   const [booted, setBooted] = useState(false)
   const onBoot = useCallback(() => setBooted(true), [])
 
-  // The first page shown after the preloader skips the curtain wipe.
-  const firstPath = useRef(location.pathname)
-  const moved = useRef(false)
   useEffect(() => {
-    if (location.pathname !== firstPath.current) moved.current = true
-  }, [location.pathname])
-  const instant = !moved.current && location.pathname === firstPath.current
-
-  useEffect(() => {
-    document.title = titles[location.pathname] || 'Gajanan Precision Industries'
-  }, [location.pathname])
-
-  const resetScroll = () => {
-    if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
-    else window.scrollTo(0, 0)
-  }
+    document.title = titles[pathname] || 'Gajanan Precision Industries'
+  }, [pathname])
 
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence>{!booted && <Preloader key="preloader" onDone={onBoot} />}</AnimatePresence>
       {booted && (
         <>
-          <Header />
-          <AnimatePresence mode="wait" onExitComplete={resetScroll}>
-            <Routes location={location} key={location.pathname}>
-              <Route path="/" element={<PageTransition instant={instant}><Home /></PageTransition>} />
-              {allPages.filter((p) => pageElements[p.to]).map((p) => (
-                <Route
-                  key={p.to}
-                  path={p.to}
-                  element={p.show ? <PageTransition instant={instant}>{pageElements[p.to]}</PageTransition> : <Navigate to="/" replace />}
-                />
-              ))}
-              <Route path="/contact" element={<PageTransition instant={instant}><Contact /></PageTransition>} />
-              {legacy.map((p) => (
-                <Route key={p} path={`/${p}.html`} element={<Navigate to={p === 'index' ? '/' : `/${p}`} replace />} />
-              ))}
-              <Route path="*" element={<PageTransition instant={instant}><NotFound /></PageTransition>} />
-            </Routes>
-          </AnimatePresence>
-          <Footer />
+          <SiteShell>
+            {/* Keyed by path so each page plays its entrance. */}
+            <main id="main" className="page" key={pathname}>
+              <Routes>
+                {allPages.map((p) => (
+                  <Route key={p.to} path={p.to} element={p.show ? pageElements[p.to] : <Navigate to="/" replace />} />
+                ))}
+                {legacy.map((p) => (
+                  <Route key={p} path={`/${p}.html`} element={<Navigate to={p === 'index' ? '/' : `/${p}`} replace />} />
+                ))}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </main>
+            <Footer />
+          </SiteShell>
           <ToTop />
           <a
             className="wa"

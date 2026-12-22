@@ -1,0 +1,43 @@
+.text {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 3vw;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.text a {
+  font-weight: 600;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  background-position: left 92%;
+  transition: background-size 0.5s var(--ease-out-quart);
+}
+.text a:hover {
+  background-size: 0% 1px;
+  background-position: right 92%;
+}
+
+/* A square the height of one line, clipped to a circle (as in the original). */
+.image {
+  position: relative;
+  display: inline-block;
+  width: 1.4em;
+  height: 1.4em;
+  margin: 0 0.12em;
+  vertical-align: top;
+  overflow: hidden;
+}
+
+@media (max-width: 999px) {
+  .text {
+    font-size: 4vw;
+  }
+}
+@media (max-width: 690px) {
+  .text {
+    font-size: 6vw;
+  }
+}
