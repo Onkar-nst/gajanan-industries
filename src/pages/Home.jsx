@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useScroll, useTransform, useInView, useSpring, useMotionValue, useMotionTemplate } from 'motion/react'
+import { AnimatePresence, motion, useScroll, useTransform, useInView, useSpring } from 'motion/react'
 import {
   ArrowUpRight, ArrowRight, Phone, ShieldCheck, Cog, Boxes, MapPin, Navigation, Move, Settings2,
 } from 'lucide-react'
@@ -250,55 +250,32 @@ function Products() {
   )
 }
 
-/* ---------------------------------------------- machines: 3D tilt cards */
+/* ------------------------------------- machines: pinned photo, scrolling story */
 
 const machineKinds = ['Vertical Machining Center', 'CNC Machining Center', 'Vertical Machining Center']
 const specIcons = ['Crosshair', 'Gauge', 'Layers']
 
-function MachineCard({ m, n }) {
-  const rx = useMotionValue(0)
-  const ry = useMotionValue(0)
-  const gx = useMotionValue(50)
-  const gy = useMotionValue(30)
-  const srx = useSpring(rx, { stiffness: 160, damping: 18 })
-  const sry = useSpring(ry, { stiffness: 160, damping: 18 })
-  const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 55%)`
-  const move = (e) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width
-    const py = (e.clientY - r.top) / r.height
-    ry.set((px - 0.5) * 14)
-    rx.set(-(py - 0.5) * 12)
-    gx.set(px * 100)
-    gy.set(py * 100)
-  }
-  const leave = () => { rx.set(0); ry.set(0); gx.set(50); gy.set(30) }
+function MachineStep({ m, n, active, onActive }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { margin: '-48% 0px -48% 0px' })
+  useEffect(() => { if (inView) onActive(n) }, [inView, n, onActive])
   return (
-    <Item className="mcard-wrap">
-      <motion.article className="mcard" style={{ rotateX: srx, rotateY: sry }} onMouseMove={move} onMouseLeave={leave}>
-        <img src={m.img} alt={m.title} loading="lazy" />
-        <div className="mcard__shade" />
-        <motion.div className="mcard__glare" style={{ background: glare }} />
-        <span className="mcard__kind">{machineKinds[n]}</span>
-        <div className="mcard__body">
-          <h3>{m.title}</h3>
-          <div className="mcard__more">
-            <div>
-              <ul className="mcard__specs">
-                {m.points.map((p, k) => (
-                  <li key={p}><Icon name={specIcons[k % specIcons.length]} size={16} strokeWidth={1.8} />{p}</li>
-                ))}
-              </ul>
-              <Link to="/contact" className="mcard__link">Enquire <ArrowUpRight size={15} /></Link>
-            </div>
-          </div>
-        </div>
-      </motion.article>
-    </Item>
+    <article ref={ref} className={`mstory__step${active ? ' is-on' : ''}`}>
+      <img className="mstory__inline" src={m.img} alt={`${m.title} at the Gajanan Precision plant`} loading="lazy" />
+      <span className="mstory__kind"><Settings2 size={14} /> {machineKinds[n]}</span>
+      <h3>{m.title}</h3>
+      <ul className="mstory__specs">
+        {m.points.map((p, k) => (
+          <li key={p}><span><Icon name={specIcons[k % specIcons.length]} size={18} strokeWidth={1.8} /></span>{p}</li>
+        ))}
+      </ul>
+      <Link to="/contact" className="mstory__link">Enquire about this machine <ArrowUpRight size={15} /></Link>
+    </article>
   )
 }
 
 function Machines() {
+  const [active, setActive] = useState(0)
   return (
     <section className="section section--paper machines">
       <div className="container">
@@ -308,9 +285,49 @@ function Machines() {
             <Link to="/contact" className="btn btn--ghost">Enquire about machining <ArrowUpRight size={16} /></Link>
           </Reveal>
         </div>
-        <Stagger className="mcards" gap={0.14}>
-          {coreServices.map((m, n) => <MachineCard key={m.title} m={m} n={n} />)}
-        </Stagger>
+
+        <div className="mstory">
+          <div className="mstory__media">
+            <div className="mstory__frame">
+              {coreServices.map((m, n) => (
+                <motion.img
+                  key={m.img}
+                  src={m.img}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  initial={false}
+                  animate={n === active
+                    ? { opacity: 1, scale: 1, clipPath: 'inset(0% 0% 0% 0%)' }
+                    : { opacity: 0, scale: 1.08, clipPath: n > active ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)' }}
+                  transition={{ duration: 0.9, ease }}
+                />
+              ))}
+              <div className="mstory__shade" />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={active}
+                  className="mstory__tag"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.4, ease }}
+                >
+                  <span className="hero3__live" /> {coreServices[active].title}
+                </motion.span>
+              </AnimatePresence>
+              <div className="mstory__track" aria-hidden="true">
+                {coreServices.map((m, n) => <span key={m.title} className={n === active ? 'is-on' : n < active ? 'is-done' : ''} />)}
+              </div>
+            </div>
+          </div>
+
+          <div className="mstory__steps">
+            {coreServices.map((m, n) => (
+              <MachineStep key={m.title} m={m} n={n} active={n === active} onActive={setActive} />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )
